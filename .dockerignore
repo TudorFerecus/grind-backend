@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.git
+.gitignore
+*.md
+README.md
+Dockerfile
+.dockerignore
+npm-debug.log
+uploads
+architecture
+ansible
