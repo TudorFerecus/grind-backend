@@ -82,7 +82,7 @@ jobs:
             sudo docker run -d \
               --name backend_app \
               --restart unless-stopped \
-              -p 3001:3001 \
+              -p 8080:3001 \
               -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
               -e PORT=3001 \
               -e NODE_ENV=production \
