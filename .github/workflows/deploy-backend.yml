@@ -91,6 +91,8 @@ jobs:
               -e JWT_ACCESS_EXPIRES_IN="${{ vars.JWT_ACCESS_EXPIRES_IN }}" \
               -e JWT_REFRESH_EXPIRES_IN="${{ vars.JWT_REFRESH_EXPIRES_IN }}" \
               -e CORS_ORIGIN="${{ vars.CORS_ORIGIN }}" \
+              -e RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
+              -e RESEND_FROM_EMAIL="${{ vars.RESEND_FROM_EMAIL }}" \
               -e UPLOAD_DIR="/app/uploads" \
               -v /opt/forge3d/uploads:/app/uploads \
               $FULL_IMAGE

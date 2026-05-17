@@ -29,5 +29,26 @@ export const refreshSchema = z.object({
   }),
 });
 
+export const googleLoginSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, 'Token-ul Google este obligatoriu'),
+  }),
+});
+
+export const verifyEmailSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, 'Token-ul de verificare este obligatoriu'),
+  }),
+});
+
+export const resendVerificationSchema = z.object({
+  body: z.object({
+    email: z.string().email('Email invalid'),
+  }),
+});
+
 export type RegisterDto = z.infer<typeof registerSchema>['body'];
 export type LoginDto = z.infer<typeof loginSchema>['body'];
+export type GoogleLoginDto = z.infer<typeof googleLoginSchema>['body'];
+export type VerifyEmailDto = z.infer<typeof verifyEmailSchema>['body'];
+export type ResendVerificationDto = z.infer<typeof resendVerificationSchema>['body'];

@@ -24,6 +24,11 @@ import uploadsRouter from './modules/uploads/uploads.router';
 
 const app = express();
 
+// Trust proxy is required for express-rate-limit to work behind Nginx
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // ─── Security & Utility Middleware ───────────────────────────────────────────
 
 app.use(helmet({
