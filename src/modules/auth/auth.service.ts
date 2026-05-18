@@ -15,12 +15,13 @@ import type { RegisterDto, LoginDto } from './auth.schemas';
 
 const BCRYPT_ROUNDS = 12;
 
-const sanitizeUser = (user: { id: string; email: string; name: string; role: string; avatarUrl?: string | null; createdAt: Date }) => ({
+const sanitizeUser = (user: { id: string; email: string; name: string; role: string; avatarUrl?: string | null; isVerified: boolean; createdAt: Date }) => ({
   id: user.id,
   email: user.email,
   name: user.name,
   role: user.role,
   avatarUrl: user.avatarUrl || null,
+  isVerified: user.isVerified,
   createdAt: user.createdAt,
 });
 
@@ -223,5 +224,30 @@ export const authService = {
     const refreshToken = signRefreshToken({ userId: user.id });
 
     return { user: sanitizeUser(user), accessToken, refreshToken };
+  },
+
+  async getAllUsers() {
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+    return users.map(sanitizeUser);
+  },
+
+  async updateUserRole(targetUserId: string, newRole: 'CUSTOMER' | 'EDITOR' | 'ADMIN', requestingUserId: string) {
+    if (targetUserId === requestingUserId) {
+      throw new AppError(400, 'Nu îți poți schimba propriul rol.', 'SELF_ROLE_CHANGE_FORBIDDEN');
+    }
+
+    const targetUser = await prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!targetUser) {
+      throw new AppError(404, 'Utilizatorul nu există.', 'USER_NOT_FOUND');
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: targetUserId },
+      data: { role: newRole },
+    });
+
+    return sanitizeUser(updated);
   },
 };

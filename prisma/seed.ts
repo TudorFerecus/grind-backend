@@ -5,12 +5,12 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Starting seed...');
+
 
   // ── Categories ──────────────────────────────────────────────────────────────
   const categories = [
@@ -185,20 +185,6 @@ async function main() {
     });
     console.log(`  ✅ Product: ${product.name}`);
   }
-
-  // ── Admin User ───────────────────────────────────────────────────────────────
-  const adminPasswordHash = await bcrypt.hash('admin_password_change_me', 12);
-  await prisma.user.upsert({
-    where: { email: 'admin@forge3d.ro' },
-    update: {},
-    create: {
-      email: 'admin@forge3d.ro',
-      passwordHash: adminPasswordHash,
-      name: 'Admin Forge3D',
-      role: 'ADMIN',
-    },
-  });
-  console.log('  ✅ Admin user: admin@forge3d.ro');
 
   console.log('🎉 Seed completed successfully!');
 }

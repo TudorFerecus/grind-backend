@@ -52,3 +52,12 @@ export type LoginDto = z.infer<typeof loginSchema>['body'];
 export type GoogleLoginDto = z.infer<typeof googleLoginSchema>['body'];
 export type VerifyEmailDto = z.infer<typeof verifyEmailSchema>['body'];
 export type ResendVerificationDto = z.infer<typeof resendVerificationSchema>['body'];
+
+export const updateUserRoleSchema = z.object({
+  body: z.object({
+    role: z.enum(['CUSTOMER', 'EDITOR', 'ADMIN'], { errorMap: () => ({ message: 'Rol invalid.' }) }),
+  }),
+});
+
+export type UpdateUserRoleDto = z.infer<typeof updateUserRoleSchema>['body'];
+

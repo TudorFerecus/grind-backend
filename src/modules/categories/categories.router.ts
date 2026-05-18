@@ -5,7 +5,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { categoriesService } from './categories.service';
 import { requireAuth } from '../../middleware/auth.middleware';
-import { requireAdmin } from '../../middleware/admin.middleware';
+import { requirePermission } from '../../middleware/rbac.middleware';
+import { Permission } from '../../config/roles';
 import { z } from 'zod';
 
 const router = Router();
@@ -42,8 +43,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
   }
 });
 
-// POST /api/categories (Admin only)
-router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// POST /api/categories (Admin/Editor)
+router.post('/', requireAuth, requirePermission(Permission.CREATE_CATEGORY), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = createCategorySchema.parse(req.body);
     const category = await categoriesService.create(data);
@@ -53,8 +54,8 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, 
   }
 });
 
-// PUT /api/categories/:id (Admin only)
-router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// PUT /api/categories/:id (Admin/Editor)
+router.put('/:id', requireAuth, requirePermission(Permission.UPDATE_CATEGORY), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = updateCategorySchema.parse(req.body);
     const category = await categoriesService.update(req.params.id as string, data);
@@ -65,7 +66,7 @@ router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response
 });
 
 // DELETE /api/categories/:id (Admin only)
-router.delete('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/:id', requireAuth, requirePermission(Permission.DELETE_CATEGORY), async (req: Request, res: Response, next: NextFunction) => {
   try {
     await categoriesService.delete(req.params.id as string);
     res.status(204).send();

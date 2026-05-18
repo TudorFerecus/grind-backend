@@ -5,7 +5,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { productsService } from './products.service';
 import { requireAuth } from '../../middleware/auth.middleware';
-import { requireAdmin } from '../../middleware/admin.middleware';
+import { requirePermission } from '../../middleware/rbac.middleware';
+import { Permission } from '../../config/roles';
 import { z } from 'zod';
 
 const router = Router();
@@ -51,8 +52,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
   }
 });
 
-// POST /api/products (Admin)
-router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// POST /api/products (Admin/Editor)
+router.post('/', requireAuth, requirePermission(Permission.CREATE_PRODUCT), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = createProductSchema.parse(req.body);
     const product = await productsService.create(data);
@@ -62,8 +63,8 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response, 
   }
 });
 
-// PUT /api/products/:id (Admin)
-router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// PUT /api/products/:id (Admin/Editor)
+router.put('/:id', requireAuth, requirePermission(Permission.UPDATE_PRODUCT), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = updateProductSchema.parse(req.body);
     const product = await productsService.update(req.params.id as string, data);
@@ -73,8 +74,8 @@ router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response
   }
 });
 
-// DELETE /api/products/:id (Admin)
-router.delete('/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// DELETE /api/products/:id (Admin only)
+router.delete('/:id', requireAuth, requirePermission(Permission.DELETE_PRODUCT), async (req: Request, res: Response, next: NextFunction) => {
   try {
     await productsService.delete(req.params.id as string);
     res.status(204).send();

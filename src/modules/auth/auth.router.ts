@@ -4,8 +4,10 @@
 
 import { Router, Request, Response, NextFunction } from 'express';
 import { authService } from './auth.service';
-import { registerSchema, loginSchema, refreshSchema, googleLoginSchema, verifyEmailSchema, resendVerificationSchema } from './auth.schemas';
+import { registerSchema, loginSchema, refreshSchema, googleLoginSchema, verifyEmailSchema, resendVerificationSchema, updateUserRoleSchema } from './auth.schemas';
 import { requireAuth } from '../../middleware/auth.middleware';
+import { requirePermission } from '../../middleware/rbac.middleware';
+import { Permission } from '../../config/roles';
 
 const router = Router();
 
@@ -80,6 +82,27 @@ router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFun
   try {
     const user = await authService.getMe(req.user!.userId);
     res.json(user);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/auth/users (Admin only)
+router.get('/users', requireAuth, requirePermission(Permission.MANAGE_USERS), async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const users = await authService.getAllUsers();
+    res.json(users);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/auth/users/:id/role (Admin only)
+router.patch('/users/:id/role', requireAuth, requirePermission(Permission.MANAGE_USERS), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { body } = updateUserRoleSchema.parse({ body: req.body });
+    const result = await authService.updateUserRole(req.params.id as string, body.role, req.user!.userId);
+    res.json(result);
   } catch (err) {
     next(err);
   }

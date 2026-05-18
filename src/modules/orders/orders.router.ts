@@ -6,7 +6,8 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { ordersService } from './orders.service';
 import { createOrderSchema, updateOrderStatusSchema } from './orders.schemas';
 import { requireAuth, optionalAuth } from '../../middleware/auth.middleware';
-import { requireAdmin } from '../../middleware/admin.middleware';
+import { requirePermission } from '../../middleware/rbac.middleware';
+import { Permission } from '../../config/roles';
 
 const router = Router();
 
@@ -34,16 +35,16 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
 // GET /api/orders/:id — Detalii comandă
 router.get('/:id', optionalAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const isAdmin = req.user?.role === 'ADMIN';
-    const order = await ordersService.getById(req.params.id as string, req.user?.userId, isAdmin);
+    const isStaff = req.user?.role === 'ADMIN' || req.user?.role === 'EDITOR';
+    const order = await ordersService.getById(req.params.id as string, req.user?.userId, isStaff);
     res.json(order);
   } catch (err) {
     next(err);
   }
 });
 
-// PATCH /api/orders/:id/status — Actualizare status (Admin only)
-router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+// PATCH /api/orders/:id/status — Actualizare status (Admin/Editor)
+router.patch('/:id/status', requireAuth, requirePermission(Permission.UPDATE_ORDER_STATUS), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { status } = updateOrderStatusSchema.parse(req.body);
     const order = await ordersService.updateStatus(req.params.id as string, status);
@@ -54,7 +55,7 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req: Request, res:
 });
 
 // GET /api/orders/admin/dashboard — Dashboard Admin
-router.get('/admin/dashboard', requireAuth, requireAdmin, async (_req: Request, res: Response, next: NextFunction) => {
+router.get('/admin/dashboard', requireAuth, requirePermission(Permission.VIEW_ADMIN_DASHBOARD), async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const dashboard = await ordersService.getAdminDashboard();
     res.json(dashboard);
